@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>深夜拉麵屋經營 × 日本語 N5 學習</title>
+<style>
+  :root {
+    --bg-dark: #1c130d;
+    --bg-panel: #2a1d14;
+    --bg-card: #38271b;
+    --border-wood: #5c402c;
+    --accent-gold: #e6a947;
+    --accent-red: #c94a38;
+    --accent-green: #5a9e6f;
+    --text-main: #f5ebd9;
+    --text-muted: #bba993;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Meiryo", "Microsoft JhengHei", sans-serif;
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  ruby { ruby-align: center; }
+  rt { font-size: 0.62em; color: var(--accent-gold); font-weight: normal; }
+
+
+  .tts-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(230, 169, 71, 0.18);
+    border: 1px solid var(--accent-gold);
+    color: var(--accent-gold);
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    font-size: 0.85rem;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .tts-btn:hover { background: var(--accent-gold); color: var(--bg-dark); }
+  .tts-btn-sm { width: 22px; height: 22px; font-size: 0.72rem; margin-left: 4px; }
+
+  /* 頂部狀態列 */
+  header {
+    background: linear-gradient(180deg, #24170f 0%, #1c130d 100%);
+    border-bottom: 2px solid var(--border-wood);
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand { font-size: 1.35rem; font-weight: bold; color: var(--accent-gold); letter-spacing: 1px; }
+  .stats-bar { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+  .stat-item {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-wood);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+  }
+  .stat-val { font-weight: bold; color: #fff; margin-left: 6px; }
+  .top-actions { display: flex; gap: 10px; }
+
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border-wood);
+    background: var(--bg-card);
+    color: var(--text-main);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    transition: all 0.15s;
+  }
+  button:hover:not(:disabled) { background: #4a3425; border-color: var(--accent-gold); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--accent-red); border-color: #e06553; font-weight: bold; }
+  .btn-primary:hover:not(:disabled) { background: #d95643; }
+  .btn-gold { background: #8c5d19; border-color: var(--accent-gold); font-weight: bold; }
+  .btn-gold:hover:not(:disabled) { background: #a87120; }
+  .btn-green { background: #366946; border-color: var(--accent-green); font-weight: bold; }
+  .btn-green:hover:not(:disabled) { background: #427d55; }
+
+  /* 主版面配置 */
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 7fr 3fr;
+    gap: 16px;
+    padding: 16px 20px;
+    max-width: 1400px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-wood);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* 左側店鋪舞台 */
+  .canvas-wrapper {
+    position: relative;
+    width: 100%;
+    background: #140d09;
+    border: 2px solid var(--border-wood);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  canvas { display: block; width: 100%; height: 240px; }
+  .phase-badge {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    background: rgba(28, 19, 13, 0.88);
+    border: 1px solid var(--accent-gold);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    color: var(--accent-gold);
+  }
+
+  /* 庫存列 */
+  .inventory-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 8px;
+    background: var(--bg-dark);
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-wood);
+  }
+  .inv-item { text-align: center; font-size: 0.9rem; }
+  .inv-item span { display: block; font-size: 1.1rem; font-weight: bold; color: var(--accent-gold); margin-top: 2px; }
+
+  /* 操作區卡片 */
+  .section-title {
+    font-size: 1.05rem;
+    color: var(--accent-gold);
+    border-bottom: 1px dashed var(--border-wood);
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+  .grid-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-wood);
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card-title { font-weight: bold; font-size: 1rem; }
+  .card-desc { font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; }
+
+  /* 營業區 */
+  .order-box {
+    background: #23170f;
+    border: 2px solid var(--accent-gold);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .order-jp { font-size: 1.35rem; font-weight: bold; color: #fff; margin: 8px 0; }
+  .order-zh { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 12px; }
+  .serve-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+  /* 日誌訊息 */
+  .log-box {
+    background: var(--bg-dark);
+    border: 1px solid var(--border-wood);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    max-height: 95px;
+    overflow-y: auto;
+    line-height: 1.5;
+  }
+
+  /* 右側學習欄 */
+  .vocab-card {
+    background: linear-gradient(145deg, #3b281b, #261910);
+    border: 2px solid var(--accent-gold);
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+  }
+  .vocab-tag {
+    display: inline-block;
+    background: var(--accent-red);
+    color: #fff;
+    font-size: 0.78rem;
+    padding: 2px 10px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+  }
+  .vocab-word { font-size: 2rem; font-weight: bold; margin: 8px 0; color: #fff; }
+  .vocab-meaning { font-size: 1.15rem; color: var(--accent-gold); font-weight: bold; margin-bottom: 14px; }
+  .vocab-example {
+    background: rgba(0, 0, 0, 0.28);
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    text-align: left;
+  }
+  .vocab-ex-zh { font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; }
+
+  .progress-wrap { background: var(--bg-dark); border-radius: 8px; padding: 12px; border: 1px solid var(--border-wood); }
+  .progress-bar-bg { background: #140d09; height: 10px; border-radius: 5px; overflow: hidden; margin-top: 8px; }
+  .progress-bar-fill { background: var(--accent-green); height: 100%; width: 5%; transition: width 0.3s; }
+
+  /* 彈窗 Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-backdrop.active { display: flex; }
+  .modal {
+    background: var(--bg-panel);
+    border: 2px solid var(--accent-gold);
+    border-radius: 14px;
+    max-width: 540px;
+    width: 100%;
+    padding: 22px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
+  .quiz-opt { text-align: left; padding: 12px 16px; font-size: 1rem; }
+  .quiz-feedback {
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    font-size: 0.95rem;
+    display: none;
+  }
+  .quiz-feedback.ok { display: block; background: rgba(90, 158, 111, 0.25); border: 1px solid var(--accent-green); color: #b8f2c8; }
+  .quiz-feedback.no { display: block; background: rgba(201, 74, 56, 0.25); border: 1px solid var(--accent-red); color: #ffc2b8; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">🍜 <ruby>深夜<rt>しんや</rt></ruby>ラーメン<ruby>屋<rt>や</rt></ruby> × 日本語 N5</div>
+  <div class="stats-bar">
+    <div class="stat-item"><ruby>第<rt>だい</rt></ruby><span class="stat-val" id="stat-day">1</span> <ruby>日<rt>にちめ</rt></ruby></div>
+    <div class="stat-item"><ruby>資金<rt>おかね</rt></ruby>:<span class="stat-val" id="stat-money">1500</span> 円</div>
+    <div class="stat-item"><ruby>評價<rt>ひょうか</rt></ruby>:<span class="stat-val" id="stat-rating">2.0</span> ★</div>
+    <div class="stat-item"><ruby>秘傳高湯<rt>ひでんスープ</rt></ruby>:<span class="stat-val" id="stat-rare">0</span></div>
+  </div>
+  <div class="top-actions">
+    <button class="btn-gold" id="btn-open-quiz" onclick="openQuizModal()">
+      📖 <ruby>料理研究<rt>りょうりけんきゅう</rt></ruby> (<span id="quiz-left">3</span>/3)
+    </button>
+    <button onclick="openSaveModal()">💾 <ruby>存檔<rt>セーブ</rt></ruby></button>
+    <button id="btn-mute" onclick="toggleMute()">🔊 <ruby>語音<rt>おんせい</rt></ruby> ON</button>
+    <button onclick="openGuideModal()">❓ <ruby>手冊<rt>てびき</rt></ruby></button>
+  </div>
+</header>
+
+<main>
+  <!-- 左側：店鋪經營主舞台 -->
+  <section class="panel">
+    <div class="canvas-wrapper">
+      <div class="phase-badge" id="phase-badge">階段：<ruby>開店準備<rt>じゅんび</rt></ruby></div>
+      <canvas id="shopCanvas" width="760" height="240"></canvas>
+    </div>
+
+    <!-- 食材庫存 -->
+    <div class="inventory-bar">
+      <div class="inv-item"><ruby>麵條<rt>めん</rt></ruby><span id="inv-noodle">5</span></div>
+      <div class="inv-item"><ruby>湯頭<rt>スープ</rt></ruby><span id="inv-soup">5</span></div>
+      <div class="inv-item"><ruby>叉燒<rt>チャーシュー</rt></ruby><span id="inv-pork">3</span></div>
+      <div class="inv-item"><ruby>溏心蛋<rt>たまご</rt></ruby><span id="inv-egg">3</span></div>
+      <div class="inv-item"><ruby>座位數<rt>せき</rt></ruby><span id="inv-seats">4</span></div>
+    </div>
+
+    <!-- 動態操作區 -->
+    <div id="action-area"></div>
+
+    <!-- 店鋪動態日誌 -->
+    <div class="log-box" id="log-box">歡迎來到深夜拉麵屋！請先採購食材或進行料理研究，準備好後點擊「開店營業」。</div>
+  </section>
+
+  <!-- 右側：日語 N5 學習側邊欄 -->
+  <aside class="panel">
+    <div class="vocab-card">
+      <div class="vocab-tag"><ruby>今日の一言<rt>きょうのひとこと</rt></ruby></div>
+      <div style="display:flex; align-items:center; justify-content:center; gap:6px; margin:8px 0;"><div class="vocab-word" id="v-word" style="margin:0;">水</div><button class="tts-btn" title="朗讀單字" onclick="speakCurrentVocab()">🔊</button></div>
+      <div class="vocab-meaning" id="v-meaning">水</div>
+      <div class="vocab-example">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;"><span id="v-ex-jp">つめたい みず を のみます。</span><button class="tts-btn tts-btn-sm" title="朗讀例句" onclick="speakCurrentExample()">🔊</button></div>
+        <div class="vocab-ex-zh" id="v-ex-zh">喝冰水。</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div style="display:flex; justify-content:space-between; font-size:0.9rem;">
+        <span><ruby>單字習得進度<rt>たんごしゅうとく</rt></ruby></span>
+        <span id="vocab-progress-text">1 / 20</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="vocab-progress-fill"></div>
+      </div>
+      <p style="font-size:0.82rem; color:var(--text-muted); margin-top:8px; line-height:1.4;">
+        💡 每推進一天自動輪換新單字；點擊上方「料理研究」答題可賺取資金與秘傳高湯！
+      </p>
+    </div>
+
+    
+    <div class="card">
+      <div class="card-title" style="display:flex; justify-content:space-between; align-items:center;">
+        <span>📊 <ruby>料理研究紀錄<rt>きろく</rt></ruby></span>
+        <button style="padding:4px 10px; font-size:0.82rem;" onclick="exportQuizCSV()">📥 匯出 CSV</button>
+      </div>
+      <div class="card-desc" style="display:flex; justify-content:space-between; margin-top:4px;">
+        <span>累計作答：<strong id="q-stat-total" style="color:#fff;">0</strong> 題</span>
+        <span>正確率：<strong id="q-stat-acc" style="color:var(--accent-green);">0%</strong></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📜 <ruby>已解鎖菜單<rt>メニュー</rt></ruby></div>
+      <div id="menu-list" class="card-desc"></div>
+    </div>
+  </aside>
+</main>
+
+<!-- 料理研究測驗彈窗 -->
+<div class="modal-backdrop" id="quiz-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📖 <ruby>料理研究<rt>りょうりけんきゅう</rt></ruby> — 第 <span id="q-num">1</span>/3 題</h3>
+      <button onclick="closeQuizModal()">✕</button>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;"><p id="q-prompt" style="font-size:1.15rem; font-weight:bold; line-height:1.5; margin:0;"></p><button class="tts-btn" id="btn-q-tts" title="朗讀題目日語" onclick="speakQuizTarget()">🔊</button></div>
+    <div class="quiz-options" id="q-options"></div>
+    <div class="quiz-feedback" id="q-feedback"></div>
+    <div style="text-align:right;">
+      <button class="btn-gold" id="btn-next-q" style="display:none;" onclick="nextQuestion()">
+        <ruby>下一題<rt>つぎへ</rt></ruby> ➔
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- 操作手冊彈窗 -->
+<div class="modal-backdrop" id="guide-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>❓ <ruby>操作手冊<rt>てびき</rt></ruby></h3>
+      <button onclick="closeGuideModal()">✕</button>
+    </div>
+    <div style="font-size:0.92rem; line-height:1.65; color:var(--text-main); display:flex; flex-direction:column; gap:10px;">
+      <p><strong>1. <ruby>開店準備<rt>じゅんび</rt></ruby>：</strong> 購買食材、研發新口味或升級店鋪座位。每日打烊時未用完的生鮮食材會折損 20%，請適量採購。</p>
+      <p><strong>2. <ruby>營業接待<rt>えいぎょう</rt></ruby>：</strong> 根據客人說出的日文需求（例如「しょうゆ」醬油、「みそ」味噌），點擊對應菜單出餐賺取營業額與評價。</p>
+      <p><strong>3. <ruby>料理研究<rt>りょうりけんきゅう</rt></ruby>：</strong> 每天可免費挑戰 3 次日語 N5 小測驗。每答對 1 題獲得 <strong>150 円</strong>，單次 3 題全對額外獲得 <strong>1 份秘傳高湯</strong>（可用於研發新拉麵）！</p>
+      <p><strong>4. <ruby>通關目標<rt>もくひょう</rt></ruby>：</strong> 經營拉麵店達成 <strong>評價 5.0 ★</strong> 且 <strong>資金達 10,000 円</strong>！</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- 三槽位存檔彈窗 -->
+<div class="modal-backdrop" id="save-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>💾 <ruby>存檔與讀取<rt>セーブ・ロード</rt></ruby>（本機三槽位）</h3>
+      <button onclick="closeSaveModal()">✕</button>
+    </div>
+    <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:12px;">
+      存檔保存於瀏覽器本機（localStorage），三個槽位互不干擾，重開網頁仍可繼續經營。
+    </p>
+    <div id="save-slots-container" style="display:flex; flex-direction:column; gap:10px;"></div>
+  </div>
+</div>
+
+<script>
+// ==================== 1. N5 單字庫 [日文, 讀音, 中譯, 全假名例句, 例句中譯] ====================
+const VOCAB = [
+  ["水", "みず", "水", "つめたい みず を のみます。", "喝冰水。"],
+  ["食べる", "たべる", "吃", "ラーメン を たべます。", "吃拉麵。"],
+  ["飲む", "のむ", "喝", "スープ を のみます。", "喝湯。"],
+  ["美味しい", "おいしい", "好吃的", "この ラーメン は おいしい です。", "這碗拉麵很好吃。"],
+  ["熱い", "あつい", "燙的／熱的", "スープ が あつい です。", "湯很燙。"],
+  ["お金", "おかね", "錢／資金", "おかね を はらいます。", "付錢。"],
+  ["安い", "やすい", "便宜的", "この みせ は やすい です。", "這家店很便宜。"],
+  ["高い", "たかい", "貴的／高的", "にく は すこし たかい です。", "肉有點貴。"],
+  ["買う", "かう", "買／採購", "たまご を かいます。", "買雞蛋。"],
+  ["作る", "つくる", "製作／料理", "おいしい めん を つくります。", "製作好吃的麵。"],
+  ["店", "みせ", "店鋪", "みせ を あけます。", "開店。"],
+  ["人", "ひと", "人", "みせ に ひと が います。", "店裡有人。"],
+  ["今日", "きょう", "今天", "きょう は いそがしい です。", "今天很忙碌。"],
+  ["毎日", "まいにち", "每天", "まいにち ラーメン を つくります。", "每天做拉麵。"],
+  ["一つ", "ひとつ", "一個", "たまご を ひとつ ください。", "請給我一顆蛋。"],
+  ["二つ", "ふたつ", "兩個", "ラーメン を ふたつ ください。", "請給我兩碗拉麵。"],
+  ["三つ", "みっつ", "三個", "ぎょうざ を みっつ たべます。", "吃三個餃子。"],
+  ["大きい", "おおきい", "大的", "おおきい みせ に します。", "打造成大店鋪。"],
+  ["小さい", "ちいさい", "小的", "ちいさい どんぶり を つかいます。", "使用小碗。"],
+  ["新しい", "あたらしい", "新的", "あたらしい メニュー を つくります。", "研發新菜單。"]
+];
+
+// 店內用語補充題庫
+const SHOP_TERMS = [
+  ["開店", "かいてん", "開店營業"],
+  ["閉店", "へいてん", "打烊關店"],
+  ["採購", "かいもの", "購買食材"],
+  ["評價", "ひょうか", "店鋪評價"],
+  ["料理研究", "りょうりけんきゅう", "料理研究"]
+];
+
+// ==================== 2. 菜單與遊戲狀態 ====================
+const RECIPES = [
+  { id: "shoyu", name: "醬油拉麵", kana: "しょうゆラーメン", price: 450, unlocked: true, req: { noodle: 1, soup: 1, pork: 0, egg: 0 }, hintJp: "しょうゆ ラーメン を ください！", hintZh: "請給我醬油拉麵！" },
+  { id: "miso", name: "味噌拉麵", kana: "みそラーメン", price: 650, unlocked: false, costMoney: 800, costRare: 1, req: { noodle: 1, soup: 1, pork: 1, egg: 0 }, hintJp: "あつい みそ ラーメン を ひとつ！", hintZh: "請給我一碗熱騰騰的味噌拉麵！" },
+  { id: "tonkotsu", name: "豚骨拉麵", kana: "とんこつラーメン", price: 850, unlocked: false, costMoney: 1400, costRare: 2, req: { noodle: 1, soup: 1, pork: 1, egg: 1 }, hintJp: "おいしい とんこつ ラーメン が たべたい！", hintZh: "我想吃好吃的豚骨拉麵！" }
+];
+
+const state = {
+  day: 1,
+  phase: "PREP", // PREP | OPEN | SUMMARY
+  money: 1500,
+  rating: 2.0,
+  rareSoup: 0,
+  seats: 4,
+  inv: { noodle: 5, soup: 5, pork: 3, egg: 3 },
+  quizLeft: 3,
+  seenVocab: new Set([0]),
+  currentVocabIdx: 0,
+  // 營業階段暫存
+  customers: [],
+  currentCustomerIdx: 0,
+  dailyRevenue: 0,
+  dailyServed: 0,
+  dailyMissed: 0,
+  quizTotal: 0,
+  quizCorrect: 0,
+  quizLogs: []
+};
+
+
+// ==================== 語音朗讀 (Web Speech API) ====================
+let isMuted = false;
+
+function speakJP(text) {
+  if (isMuted || !text || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "ja-JP";
+  u.rate = 0.92;
+  window.speechSynthesis.speak(u);
+}
+
+function toggleMute() {
+  isMuted = !isMuted;
+  if (isMuted && "speechSynthesis" in window) window.speechSynthesis.cancel();
+  const btn = document.getElementById("btn-mute");
+  btn.innerHTML = isMuted
+    ? '🔇 <ruby>語音<rt>おんせい</rt></ruby> OFF'
+    : '🔊 <ruby>語音<rt>おんせい</rt></ruby> ON';
+}
+
+function speakCurrentVocab() {
+  const v = VOCAB[state.currentVocabIdx];
+  speakJP(v[1]);
+}
+
+function speakCurrentExample() {
+  const v = VOCAB[state.currentVocabIdx];
+  speakJP(v[3]);
+}
+
+function speakQuizTarget() {
+  const q = quizState.questions[quizState.index];
+  if (q && q.ttsText) speakJP(q.ttsText);
+}
+
+// ==================== 3. 畫面渲染與 Canvas 繪圖 ====================
+function updateHeader() {
+  document.getElementById("stat-day").textContent = state.day;
+  document.getElementById("stat-money").textContent = state.money;
+  document.getElementById("stat-rating").textContent = state.rating.toFixed(1);
+  document.getElementById("stat-rare").textContent = state.rareSoup;
+  document.getElementById("quiz-left").textContent = state.quizLeft;
+  document.getElementById("btn-open-quiz").disabled = state.quizLeft <= 0;
+
+  document.getElementById("inv-noodle").textContent = state.inv.noodle;
+  document.getElementById("inv-soup").textContent = state.inv.soup;
+  document.getElementById("inv-pork").textContent = state.inv.pork;
+  document.getElementById("inv-egg").textContent = state.inv.egg;
+  document.getElementById("inv-seats").textContent = state.seats;
+
+  // 更新單字卡
+  const v = VOCAB[state.currentVocabIdx];
+  document.getElementById("v-word").innerHTML = `<ruby>${v[0]}<rt>${v[1]}</rt></ruby>`;
+  document.getElementById("v-meaning").textContent = v[2];
+  document.getElementById("v-ex-jp").textContent = v[3];
+  document.getElementById("v-ex-zh").textContent = v[4];
+
+  const count = state.seenVocab.size;
+  document.getElementById("vocab-progress-text").textContent = `${count} / ${VOCAB.length}`;
+  document.getElementById("vocab-progress-fill").style.width = `${(count / VOCAB.length) * 100}%`;
+
+  document.getElementById("q-stat-total").textContent = state.quizTotal;
+  const acc = state.quizTotal > 0 ? Math.round((state.quizCorrect / state.quizTotal) * 100) : 0;
+  document.getElementById("q-stat-acc").textContent = `${acc}%`;
+
+  // 更新已解鎖菜單列表
+  const menuHtml = RECIPES.filter(r => r.unlocked).map(r =>
+    `• <ruby>${r.name}<rt>${r.kana}</rt></ruby> (${r.price}円) <button class="tts-btn tts-btn-sm" title="朗讀菜單" onclick="speakJP('${r.kana}')">🔊</button>`
+  ).join("<br>");
+  document.getElementById("menu-list").innerHTML = menuHtml;
+}
+
+function addLog(msg) {
+  const box = document.getElementById("log-box");
+  box.innerHTML = `<div>▸ ${msg}</div>` + box.innerHTML;
+}
+
+function drawShopCanvas() {
+  const canvas = document.getElementById("shopCanvas");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+
+  // 背景牆面
+  ctx.fillStyle = "#22150e";
+  ctx.fillRect(0, 0, W, H);
+
+  // 暖簾 (Noren)
+  const norenColors = ["#8c2d19", "#a33720"];
+  for (let i = 0; i < 5; i++) {
+    ctx.fillStyle = norenColors[i % 2];
+    ctx.fillRect(60 + i * 130, 0, 122, 62);
+    ctx.fillStyle = "#f5ebd9";
+    ctx.font = "bold 20px sans-serif";
+    const chars = ["ら", "あ", "め", "ん", "屋"];
+    ctx.fillText(chars[i], 110 + i * 130, 40);
+  }
+
+  // 木質吧台
+  ctx.fillStyle = "#6e472b";
+  ctx.fillRect(0, 175, W, 65);
+  ctx.fillStyle = "#4d301c";
+  ctx.fillRect(0, 175, W, 8);
+
+  // 燈籠光暈
+  [90, W - 90].forEach(lx => {
+    const grad = ctx.createRadialGradient(lx, 95, 5, lx, 95, 55);
+    grad.addColorStop(0, "rgba(255, 190, 80, 0.45)");
+    grad.addColorStop(1, "rgba(255, 190, 80, 0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(lx, 95, 55, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#d95643";
+    ctx.beginPath();
+    ctx.roundRect(lx - 18, 72, 36, 46, 12);
+    ctx.fill();
+  });
+
+  // 依據階段繪製客人或煮麵鍋
+  if (state.phase === "OPEN" && state.currentCustomerIdx < state.customers.length) {
+    const cust = state.customers[state.currentCustomerIdx];
+    const cx = W / 2, cy = 135;
+    // 客人身體與頭像
+    ctx.fillStyle = cust.color;
+    ctx.beginPath();
+    ctx.arc(cx, cy + 35, 32, Math.PI, 0);
+    ctx.fill();
+
+    ctx.fillStyle = "#f2cfa5";
+    ctx.beginPath();
+    ctx.arc(cx, cy - 5, 24, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 眼睛
+    ctx.fillStyle = "#2b1d14";
+    ctx.fillRect(cx - 9, cy - 8, 4, 4);
+    ctx.fillRect(cx + 5, cy - 8, 4, 4);
+
+    // 點餐氣泡框
+    ctx.fillStyle = "#fff8eb";
+    ctx.beginPath();
+    ctx.roundRect(cx + 42, cy - 42, 260, 48, 10);
+    ctx.fill();
+    ctx.fillStyle = "#1c130d";
+    ctx.font = "bold 14px sans-serif";
+    ctx.fillText(cust.recipe.hintJp, cx + 54, cy - 13);
+  } else {
+    // 準備/打烊時顯示拉麵碗圖示
+    const bx = W / 2, by = 148;
+    ctx.fillStyle = "#e6a947";
+    ctx.beginPath();
+    ctx.arc(bx, by, 34, 0, Math.PI);
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(bx - 34, by - 4, 68, 6);
+    // 熱氣
+    ctx.strokeStyle = "rgba(255,255,255,0.4)";
+    ctx.lineWidth = 2;
+    [-12, 0, 12].forEach(ox => {
+      ctx.beginPath();
+      ctx.moveTo(bx + ox, by - 12);
+      ctx.quadraticCurveTo(bx + ox + 6, by - 25, bx + ox, by - 38);
+      ctx.stroke();
+    });
+  }
+}
+
+// ==================== 4. 各階段操作邏輯 ====================
+function renderActionArea() {
+  const area = document.getElementById("action-area");
+  const badge = document.getElementById("phase-badge");
+
+  if (state.phase === "PREP") {
+    badge.innerHTML = `階段：<ruby>開店準備<rt>じゅんび</rt></ruby>`;
+    let html = `
+      <div class="section-title">🛒 <ruby>食材採購<rt>かいもの</rt></ruby>（每次購買 +3 份）</div>
+      <div class="grid-cards">
+        <div class="card">
+          <div class="card-title"><ruby>麵條<rt>めん</rt></ruby> ×3</div>
+          <div class="card-desc">基礎主食，每碗拉麵必備。</div>
+          <button onclick="buyIng('noodle', 120)">購買 (120円)</button>
+        </div>
+        <div class="card">
+          <div class="card-title"><ruby>湯頭<rt>スープ</rt></ruby> ×3</div>
+          <div class="card-desc">拉麵靈魂，每碗拉麵必備。</div>
+          <button onclick="buyIng('soup', 150)">購買 (150円)</button>
+        </div>
+        <div class="card">
+          <div class="card-title"><ruby>叉燒<rt>チャーシュー</rt></ruby> ×3</div>
+          <div class="card-desc">味噌與豚骨拉麵必備配料。</div>
+          <button onclick="buyIng('pork', 240)">購買 (240円)</button>
+        </div>
+        <div class="card">
+          <div class="card-title"><ruby>溏心蛋<rt>たまご</rt></ruby> ×3</div>
+          <div class="card-desc">高級豚骨拉麵必備配料。</div>
+          <button onclick="buyIng('egg', 180)">購買 (180円)</button>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top:14px;">🔥 <ruby>菜單研發<rt>かいはつ</rt></ruby> ＆ <ruby>設備<rt>せつび</rt></ruby></div>
+      <div class="grid-cards">
+    `;
+
+    RECIPES.filter(r => !r.unlocked).forEach(r => {
+      html += `
+        <div class="card">
+          <div class="card-title">研發：<ruby>${r.name}<rt>${r.kana}</rt></ruby></div>
+          <div class="card-desc">售價 ${r.price}円｜需 ${r.costMoney}円 + 秘傳高湯 ${r.costRare}</div>
+          <button class="btn-gold" onclick="unlockRecipe('${r.id}')">研發新菜單</button>
+        </div>
+      `;
+    });
+
+    html += `
+        <div class="card">
+          <div class="card-title"><ruby>擴充座位<rt>せき</rt></ruby> (+2席)</div>
+          <div class="card-desc">增加每日來客上限（目前 ${state.seats} 席）。</div>
+          <button onclick="upgradeSeats()">升級 (600円)</button>
+        </div>
+      </div>
+
+      <div style="margin-top:16px; text-align:right;">
+        <button class="btn-primary" style="font-size:1.1rem; padding:12px 24px;" onclick="startBusiness()">
+          🏮 <ruby>開店營業<rt>かいてん</rt></ruby> ➔
+        </button>
+      </div>
+    `;
+    area.innerHTML = html;
+
+  } else if (state.phase === "OPEN") {
+    badge.innerHTML = `階段：<ruby>營業接待<rt>えいぎょう</rt></ruby> (${state.currentCustomerIdx + 1}/${state.customers.length})`;
+    const cust = state.customers[state.currentCustomerIdx];
+    const unlockedMenus = RECIPES.filter(r => r.unlocked);
+
+    let btnsHtml = unlockedMenus.map(r => {
+      const canMake = hasIngredients(r.req);
+      return `<button class="btn-green" ${canMake ? "" : "disabled"} onclick="serveCustomer('${r.id}')">
+        🍜 <ruby>提供<rt>ていきょう</rt></ruby>：${r.name} (${r.price}円)
+      </button>`;
+    }).join("");
+
+    area.innerHTML = `
+      <div class="order-box">
+        <div style="font-size:0.9rem; color:var(--accent-gold);">👤 客人點餐中（第 ${state.currentCustomerIdx + 1} / ${state.customers.length} 位）</div>
+        <div class="order-jp">「${cust.recipe.hintJp}」<button class="tts-btn" title="朗讀客人點餐" onclick="speakJP('${cust.recipe.hintJp}')">🔊</button></div>
+        <div class="order-zh">${cust.recipe.hintZh}</div>
+        <div class="serve-buttons">
+          ${btnsHtml}
+          <button onclick="skipCustomer()">🙇 食材不足致歉 (下一位)</button>
+        </div>
+      </div>
+    `;
+
+  } else if (state.phase === "SUMMARY") {
+    badge.innerHTML = `階段：<ruby>打烊結算<rt>けっさん</rt></ruby>`;
+    const rent = 200;
+    area.innerHTML = `
+      <div class="order-box" style="text-align:left;">
+        <div class="section-title">📊 第 ${state.day} 日 <ruby>營業結算<rt>けっさん</rt></ruby></div>
+        <p>• 成功接待客人：<strong>${state.dailyServed}</strong> 位（未滿足：${state.dailyMissed} 位）</p>
+        <p>• 今日營業收入：<strong style="color:var(--accent-green);">+${state.dailyRevenue} 円</strong></p>
+        <p>• 每日固定店租：<strong style="color:var(--accent-red);">-${rent} 円</strong></p>
+        <p>• 生鮮食材打烊折損 20% 已自動結算。</p>
+        <div style="margin-top:16px; text-align:right;">
+          <button class="btn-primary" onclick="nextDay()">🌙 <ruby>結束本日<rt>へいてん</rt></ruby>（進入隔天）➔</button>
+        </div>
+      </div>
+    `;
+  }
+  drawShopCanvas();
+}
+
+function buyIng(type, cost) {
+  if (state.money < cost) { addLog("資金不足，無法採購！可先進行「料理研究」賺取資金。"); return; }
+  state.money -= cost;
+  state.inv[type] += 3;
+  addLog(`採購了 3 份食材，花費 ${cost} 円。`);
+  updateHeader();
+}
+
+function unlockRecipe(id) {
+  const r = RECIPES.find(x => x.id === id);
+  if (state.money < r.costMoney || state.rareSoup < r.costRare) {
+    addLog(`條件不足！需要 ${r.costMoney} 円與 ${r.costRare} 份秘傳高湯（透過料理研究全對獲得）。`);
+    return;
+  }
+  state.money -= r.costMoney;
+  state.rareSoup -= r.costRare;
+  r.unlocked = true;
+  addLog(`🎉 成功研發新菜單【${r.name}】！`);
+  updateHeader();
+  renderActionArea();
+}
+
+function upgradeSeats() {
+  if (state.money < 600) { addLog("資金不足 600 円！"); return; }
+  state.money -= 600;
+  state.seats += 2;
+  addLog("店鋪座位擴充 +2 席，每日來客數增加了！");
+  updateHeader();
+  renderActionArea();
+}
+
+function hasIngredients(req) {
+  return state.inv.noodle >= req.noodle &&
+         state.inv.soup >= req.soup &&
+         state.inv.pork >= req.pork &&
+         state.inv.egg >= req.egg;
+}
+
+function startBusiness() {
+  state.phase = "OPEN";
+  state.dailyRevenue = 0;
+  state.dailyServed = 0;
+  state.dailyMissed = 0;
+  state.currentCustomerIdx = 0;
+
+  const count = Math.min(state.seats + Math.floor(state.rating), 8);
+  const unlocked = RECIPES.filter(r => r.unlocked);
+  const colors = ["#4a7c9b", "#9b59b6", "#2e8b57", "#d97828", "#c0392b"];
+
+  state.customers = Array.from({ length: count }, () => ({
+    recipe: unlocked[Math.floor(Math.random() * unlocked.length)],
+    color: colors[Math.floor(Math.random() * colors.length)]
+  }));
+
+  addLog(`🏮 開店營業！今天預計有 ${count} 位客人光臨。`);
+  renderActionArea();
+}
+
+function serveCustomer(recipeId) {
+  const cust = state.customers[state.currentCustomerIdx];
+  const chosen = RECIPES.find(r => r.id === recipeId);
+
+  if (!hasIngredients(chosen.req)) return;
+  state.inv.noodle -= chosen.req.noodle;
+  state.inv.soup -= chosen.req.soup;
+  state.inv.pork -= chosen.req.pork;
+  state.inv.egg -= chosen.req.egg;
+
+  if (chosen.id === cust.recipe.id) {
+    state.money += chosen.price;
+    state.dailyRevenue += chosen.price;
+    state.dailyServed++;
+    state.rating = Math.min(5.0, state.rating + 0.15);
+    addLog(`✨ 完美出餐【${chosen.name}】！客人很滿意 (+${chosen.price}円, 評價上升)`);
+  } else {
+    const half = Math.floor(chosen.price * 0.5);
+    state.money += half;
+    state.dailyRevenue += half;
+    state.rating = Math.max(1.0, state.rating - 0.1);
+    addLog(`😅 送錯口味了（客人想吃 ${cust.recipe.name}），僅收到半價 ${half} 円。`);
+  }
+  advanceCustomer();
+}
+
+function skipCustomer() {
+  state.dailyMissed++;
+  state.rating = Math.max(1.0, state.rating - 0.2);
+  addLog("🙇 因食材不足向客人致歉，評價略微下降。");
+  advanceCustomer();
+}
+
+function advanceCustomer() {
+  state.currentCustomerIdx++;
+  updateHeader();
+  if (state.currentCustomerIdx >= state.customers.length) {
+    finishBusiness();
+  } else {
+    renderActionArea();
+  }
+}
+
+function finishBusiness() {
+  state.phase = "SUMMARY";
+  state.money -= 200; // 扣除每日店租
+  // 生鮮折損 20%
+  ["noodle", "soup", "pork", "egg"].forEach(k => {
+    state.inv[k] = Math.floor(state.inv[k] * 0.8);
+  });
+  updateHeader();
+  renderActionArea();
+}
+
+function nextDay() {
+  if (state.money < 0) {
+    alert("資金不足以支付店租，拉麵店宣告破產！將重新開始第 1 天。");
+    location.reload();
+    return;
+  }
+  if (state.rating >= 5.0 && state.money >= 10000) {
+    alert("🏆 恭喜達成評價 5.0 ★ 且資金突破 10,000 円！成為日本第一深夜拉麵店！");
+  }
+
+  state.day++;
+  state.phase = "PREP";
+  state.quizLeft = 3;
+  // 輪換今日單字
+  state.currentVocabIdx = (state.currentVocabIdx + 1) % VOCAB.length;
+  state.seenVocab.add(state.currentVocabIdx);
+
+  addLog(`🌅 第 ${state.day} 天開始！今日新單字：【${VOCAB[state.currentVocabIdx][0]}（${VOCAB[state.currentVocabIdx][1]}）】`);
+  updateHeader();
+  renderActionArea();
+}
+
+// ==================== 5. 料理研究測驗邏輯 ====================
+let quizState = { questions: [], index: 0, correctCount: 0, answered: false };
+
+function generateQuestions() {
+  const qs = [];
+  for (let i = 0; i < 3; i++) {
+    const type = i % 3;
+    if (type === 0) {
+      // 題型 1：假名辨義
+      const idx = Math.floor(Math.random() * VOCAB.length);
+      const target = VOCAB[idx];
+      const opts = [target[2]];
+      while (opts.length < 4) {
+        const rand = VOCAB[Math.floor(Math.random() * VOCAB.length)][2];
+        if (!opts.includes(rand)) opts.push(rand);
+      }
+      qs.push({
+        prompt: `日語單字「${target[1]}」（${target[0]}）是什麼意思？`,
+        answer: target[2],
+        options: shuffle(opts),
+        ttsText: target[1],
+        explain: `${target[0]}（${target[1]}）＝ ${target[2]}。例句：${target[3]}`
+      });
+    } else if (type === 1) {
+      // 題型 2：漢字選讀音
+      const idx = Math.floor(Math.random() * VOCAB.length);
+      const target = VOCAB[idx];
+      const opts = [target[1]];
+      while (opts.length < 4) {
+        const rand = VOCAB[Math.floor(Math.random() * VOCAB.length)][1];
+        if (!opts.includes(rand)) opts.push(rand);
+      }
+      qs.push({
+        prompt: `漢字「${target[0]}」（${target[2]}）的平假名讀音是？`,
+        answer: target[1],
+        options: shuffle(opts),
+        ttsText: target[1],
+        explain: `正確讀音為「${target[1]}」。`
+      });
+    } else {
+      // 題型 3：店內用語讀音
+      const idx = Math.floor(Math.random() * SHOP_TERMS.length);
+      const target = SHOP_TERMS[idx];
+      const opts = [target[1]];
+      while (opts.length < 4) {
+        const rand = SHOP_TERMS[Math.floor(Math.random() * SHOP_TERMS.length)][1];
+        if (!opts.includes(rand)) opts.push(rand);
+      }
+      qs.push({
+        prompt: `店內指令「${target[0]}」（${target[2]}）的日語讀音是？`,
+        answer: target[1],
+        options: shuffle(opts),
+        ttsText: target[1],
+        explain: `${target[0]} 唸作「${target[1]}」。`
+      });
+    }
+  }
+  return qs;
+}
+
+function shuffle(arr) {
+  return arr.sort(() => Math.random() - 0.5);
+}
+
+function openQuizModal() {
+  if (state.quizLeft <= 0) return;
+  state.quizLeft--;
+  updateHeader();
+
+  quizState = {
+    questions: generateQuestions(),
+    index: 0,
+    correctCount: 0,
+    answered: false
+  };
+  document.getElementById("quiz-modal").classList.add("active");
+  renderQuestion();
+}
+
+function closeQuizModal() {
+  document.getElementById("quiz-modal").classList.remove("active");
+}
+
+function renderQuestion() {
+  const q = quizState.questions[quizState.index];
+  quizState.answered = false;
+  document.getElementById("q-num").textContent = quizState.index + 1;
+  document.getElementById("q-prompt").textContent = q.prompt;
+  document.getElementById("q-feedback").className = "quiz-feedback";
+  document.getElementById("btn-next-q").style.display = "none";
+
+  if (q.ttsText) speakJP(q.ttsText);
+  const optBox = document.getElementById("q-options");
+  optBox.innerHTML = q.options.map(opt =>
+    `<button class="quiz-opt" onclick="submitAnswer('${opt}')">${opt}</button>`
+  ).join("");
+}
+
+function submitAnswer(chosen) {
+  if (quizState.answered) return;
+  quizState.answered = true;
+
+  const q = quizState.questions[quizState.index];
+  const fb = document.getElementById("q-feedback");
+  const btns = document.querySelectorAll(".quiz-opt");
+  btns.forEach(b => b.disabled = true);
+
+  const isCorrect = chosen === q.answer;
+  state.quizTotal++;
+  if (isCorrect) state.quizCorrect++;
+  state.quizLogs.push({
+    time: new Date().toLocaleString("zh-TW", { hour12: false }),
+    day: state.day,
+    prompt: q.prompt,
+    chosen: chosen,
+    answer: q.answer,
+    result: isCorrect ? "正解" : "殘念"
+  });
+
+  if (isCorrect) {
+    quizState.correctCount++;
+    state.money += 150;
+    fb.className = "quiz-feedback ok";
+    fb.innerHTML = `⭕ <strong>正解（せいかい）！</strong> 獲得研發資金 +150 円！<button class="tts-btn tts-btn-sm" onclick="speakJP('${q.ttsText}')">🔊</button><br>${q.explain}`;
+  } else {
+    fb.className = "quiz-feedback no";
+    fb.innerHTML = `❌ <strong>殘念（ざんねん）...</strong> 正確答案是「${q.answer}」。<button class="tts-btn tts-btn-sm" onclick="speakJP('${q.ttsText}')">🔊</button><br>${q.explain}`;
+  }
+
+  updateHeader();
+  const nextBtn = document.getElementById("btn-next-q");
+  nextBtn.style.display = "inline-block";
+  nextBtn.innerHTML = quizState.index < 2 ? `<ruby>下一題<rt>つぎへ</rt></ruby> ➔` : `完成研究`;
+}
+
+function nextQuestion() {
+  if (quizState.index < 2) {
+    quizState.index++;
+    renderQuestion();
+  } else {
+    if (quizState.correctCount === 3) {
+      state.rareSoup++;
+      addLog("🎊 料理研究 3 題全對！額外獲得【秘傳高湯 ×1】！");
+    } else {
+      addLog(`📖 完成料理研究，答對 ${quizState.correctCount}/3 題。`);
+    }
+    updateHeader();
+    renderActionArea();
+    closeQuizModal();
+  }
+}
+
+function openGuideModal() { document.getElementById("guide-modal").classList.add("active"); }
+function closeGuideModal() { document.getElementById("guide-modal").classList.remove("active"); }
+
+
+// ==================== 6. 三槽位本機存檔與 CSV 匯出 ====================
+const SAVE_PREFIX = "ramen_n5_slot_";
+
+function openSaveModal() {
+  renderSaveSlots();
+  document.getElementById("save-modal").classList.add("active");
+}
+
+function closeSaveModal() {
+  document.getElementById("save-modal").classList.remove("active");
+}
+
+function renderSaveSlots() {
+  const container = document.getElementById("save-slots-container");
+  let html = "";
+  for (let slot = 1; slot <= 3; slot++) {
+    const raw = localStorage.getItem(SAVE_PREFIX + slot);
+    if (!raw) {
+      html += `
+        <div class="card" style="flex-direction:row; align-items:center;">
+          <div>
+            <div class="card-title">槽位 ${slot}（<ruby>空き<rt>あき</rt></ruby>・空）</div>
+            <div class="card-desc">尚無存檔紀錄</div>
+          </div>
+          <button class="btn-gold" onclick="saveToSlot(${slot})">💾 儲存至此</button>
+        </div>
+      `;
+    } else {
+      const data = JSON.parse(raw);
+      html += `
+        <div class="card" style="flex-direction:row; align-items:center; gap:10px;">
+          <div style="flex:1;">
+            <div class="card-title">槽位 ${slot} — 第 ${data.day} 日｜資金 ${data.money} 円｜評價 ${data.rating.toFixed(1)}★</div>
+            <div class="card-desc">單字 ${data.seenVocab.length}/${VOCAB.length}｜作答 ${data.quizTotal || 0} 題｜存檔時間：${data.savedAt}</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-gold" onclick="saveToSlot(${slot})">覆蓋</button>
+            <button class="btn-green" onclick="loadFromSlot(${slot})">讀取</button>
+            <button onclick="deleteSlot(${slot})" title="刪除存檔">🗑️</button>
+          </div>
+        </div>
+      `;
+    }
+  }
+  container.innerHTML = html;
+}
+
+function saveToSlot(slot) {
+  const payload = {
+    day: state.day,
+    phase: state.phase,
+    money: state.money,
+    rating: state.rating,
+    rareSoup: state.rareSoup,
+    seats: state.seats,
+    inv: { ...state.inv },
+    quizLeft: state.quizLeft,
+    seenVocab: Array.from(state.seenVocab),
+    currentVocabIdx: state.currentVocabIdx,
+    unlockedRecipes: RECIPES.filter(r => r.unlocked).map(r => r.id),
+    customers: state.customers,
+    currentCustomerIdx: state.currentCustomerIdx,
+    dailyRevenue: state.dailyRevenue,
+    dailyServed: state.dailyServed,
+    dailyMissed: state.dailyMissed,
+    quizTotal: state.quizTotal,
+    quizCorrect: state.quizCorrect,
+    quizLogs: state.quizLogs,
+    savedAt: new Date().toLocaleString("zh-TW", { hour12: false })
+  };
+  localStorage.setItem(SAVE_PREFIX + slot, JSON.stringify(payload));
+  addLog(`💾 セーブしました！已將進度儲存至【槽位 ${slot}】。`);
+  renderSaveSlots();
+}
+
+function loadFromSlot(slot) {
+  const raw = localStorage.getItem(SAVE_PREFIX + slot);
+  if (!raw) return;
+  const data = JSON.parse(raw);
+
+  state.day = data.day;
+  state.phase = data.phase || "PREP";
+  state.money = data.money;
+  state.rating = data.rating;
+  state.rareSoup = data.rareSoup;
+  state.seats = data.seats;
+  state.inv = { ...data.inv };
+  state.quizLeft = data.quizLeft;
+  state.seenVocab = new Set(data.seenVocab || [0]);
+  state.currentVocabIdx = data.currentVocabIdx || 0;
+  state.customers = data.customers || [];
+  state.currentCustomerIdx = data.currentCustomerIdx || 0;
+  state.dailyRevenue = data.dailyRevenue || 0;
+  state.dailyServed = data.dailyServed || 0;
+  state.dailyMissed = data.dailyMissed || 0;
+  state.quizTotal = data.quizTotal || 0;
+  state.quizCorrect = data.quizCorrect || 0;
+  state.quizLogs = data.quizLogs || [];
+
+  const unlockedSet = new Set(data.unlockedRecipes || ["shoyu"]);
+  RECIPES.forEach(r => { r.unlocked = unlockedSet.has(r.id); });
+
+  updateHeader();
+  renderActionArea();
+  closeSaveModal();
+  addLog(`📂 ロード完了！已讀取【槽位 ${slot}】（第 ${state.day} 日）的存檔。`);
+}
+
+function deleteSlot(slot) {
+  if (!confirm(`確定要刪除槽位 ${slot} 的存檔嗎？`)) return;
+  localStorage.removeItem(SAVE_PREFIX + slot);
+  renderSaveSlots();
+}
+
+function exportQuizCSV() {
+  if (!state.quizLogs || state.quizLogs.length === 0) {
+    alert("目前還沒有「料理研究」的作答紀錄喔！先去挑戰幾題再匯出吧。");
+    return;
+  }
+  const headers = ["作答時間", "遊戲天數", "題目內容", "玩家選擇", "正確答案", "結果"];
+  const rows = state.quizLogs.map(log => [
+    `"${log.time}"`,
+    log.day,
+    `"${log.prompt.replace(/"/g, '""')}"`,
+    `"${log.chosen.replace(/"/g, '""')}"`,
+    `"${log.answer.replace(/"/g, '""')}"`,
+    `"${log.result}"`
+  ].join(","));
+
+  const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `ramen_n5_study_log_day${state.day}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  addLog(`📥 已匯出 ${state.quizLogs.length} 筆料理研究練習紀錄（CSV）。`);
+}
+
+// 啟動初始化
+updateHeader();
+renderActionArea();
+</script>
+</body>
+</html>
